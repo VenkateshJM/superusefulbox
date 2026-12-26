@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Useful Box – Product Links</title>
+<meta name="description" content="All products from Super Useful Box Shorts. Find the number shown in the video and tap to buy on Amazon.">
+<link rel="icon" href="favicon.png">
+<meta property="og:title" content="Super Useful Box – Product Links">
+<meta property="og:description" content="Find the # number from the Short and tap to buy.">
+<meta property="og:image" content="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1B2A4A;--yellow:#FFC83D;--orange:#FF6B2C;--paper:#FFF6DC}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Baloo 2',system-ui,sans-serif;background:var(--yellow);color:var(--navy);min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:8px 0 18px}
+  header img{width:112px;height:112px;border-radius:50%;box-shadow:0 4px 0 var(--navy)}
+  h1{font-family:'Shrikhand',serif;font-weight:400;font-size:34px;line-height:1.1;margin-top:10px;text-shadow:3px 3px 0 var(--orange)}
+  .sub{font-weight:700;font-size:16px;margin-top:6px}
+  .sub small{display:block;font-weight:500;font-size:14px;opacity:.8}
+  .search{position:sticky;top:0;z-index:5;padding:10px 0;background:var(--yellow)}
+  .search input{width:100%;font:inherit;font-size:18px;font-weight:700;color:var(--navy);padding:12px 16px;border:3px solid var(--navy);border-radius:14px;background:var(--paper);outline:none}
+  .search input::placeholder{color:#1B2A4A99;font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--paper);border:3px solid var(--navy);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;box-shadow:0 4px 0 var(--navy);transition:transform .1s}
+  .card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+  .card.hit{outline:4px solid var(--orange);outline-offset:2px}
+  .thumb{position:relative;aspect-ratio:3/4;background:#e9dcb8}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pill{position:absolute;top:8px;left:8px;background:var(--orange);color:#fff;font-weight:800;font-size:17px;padding:1px 10px;border-radius:999px;border:2px solid #fff}
+  .name{font-weight:700;font-size:15px;line-height:1.2;padding:8px 10px 4px;flex:1}
+  .buy{margin:6px 10px 10px;background:var(--navy);color:var(--yellow);text-align:center;font-weight:800;font-size:15px;padding:7px 0 5px;border-radius:10px}
+  .empty{display:none;text-align:center;font-weight:700;padding:24px 0}
+  footer{margin-top:28px;text-align:center;font-size:13px;line-height:1.5;opacity:.85}
+  footer a{color:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.jpg" alt="Super Useful Box logo">
+    <h1>Super Useful Box</h1>
+    <p class="sub">Find the <b>#number</b> from the video and tap it 👇
+      <small>Video में दिखा #number ढूँढो · Video-ல வர்ற #number-ஐ தேடுங்க</small></p>
+  </header>
+  <div class="search"><input id="q" type="search" inputmode="search" placeholder="Search #number or product" aria-label="Search products"></div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">No match – try the number only (e.g. 21)</p>
+  <footer>
+    <p>As an Amazon Associate I earn from qualifying purchases. Prices and availability can change on Amazon.</p>
+    <p>New products every day on <a href="https://www.youtube.com/@SuperUsefulBox" target="_blank" rel="noopener">YouTube @SuperUsefulBox</a></p>
+  </footer>
+</div>
+<script>
+// To add a product: add one line at the TOP of this list, and put its picture in img/<number>.jpg
+const PRODUCTS = [
+  {n:"034", name:"Garlic Chopper", url:"https://link.amazon/B029jGKhj"},
+  {n:"033", name:"Mini Sewing Kit Box", url:"https://link.amazon/B07Mby3IK"},
+  {n:"032", name:"Pet Water Dispenser", url:"https://link.amazon/B05B5j49v"},
+  {n:"031", name:"Anti-Slip Bath Mat Tiles", url:"https://link.amazon/B0im3VT78"},
+  {n:"030", name:"Drain Hair Pickup Clip", url:"https://link.amazon/B0eZwCQM0"},
+  {n:"029", name:"Flexible Phone Stand", url:"https://link.amazon/B0fRHQc04"},
+  {n:"028", name:"Glass Oil Sprayer", url:"https://link.amazon/B04WiRqpW"},
+  {n:"027", name:"Ice Stick Tray with Lid", url:"https://link.amazon/B0aWZLdkO"},
+  {n:"026", name:"Long Handle Pot Brush", url:"https://link.amazon/B07HMXoH5"},
+  {n:"025", name:"Ginger & Garlic Peeler", url:"https://link.amazon/B049zFc0n"},
+  {n:"024", name:"2-in-1 Stove Cleaning Brush", url:"https://link.amazon/B0cgKekQ0"},
+  {n:"023", name:"Bathroom Corner Rack", url:"https://link.amazon/B0bGb9Vg6"},
+  {n:"022", name:"Popsicle Mould Set", url:"https://link.amazon/B011Eytax"},
+  {n:"021", name:"Mandoline Slicer with Box", url:"https://link.amazon/B07L2VIwG"},
+  {n:"020", name:"4-Layer Rolling Egg Rack", url:"https://link.amazon/B04e2Wa4V"},
+  {n:"019", name:"6-in-1 Vegetable Chopper", url:"https://link.amazon/B06h7eNGU"},
+  {n:"012", name:"Silicone Stretch Lids", url:"https://link.amazon/B0cHolM0G"},
+  {n:"011", name:"Lint Remover", url:"https://link.amazon/B0bouBc8g"},
+  {n:"010", name:"Sink Strainer", url:"https://link.amazon/B0ivwDn2q"},
+  {n:"008", name:"Oil Spray Bottle", url:"https://link.amazon/B0fQAuoQ9"},
+  {n:"007", name:"Electric Whisk & Frother", url:"https://link.amazon/B03TJYR74"},
+  {n:"006", name:"Rechargeable Gas Lighter", url:"https://link.amazon/B0fVzvUpE"},
+  {n:"003", name:"Digital Kitchen Scale", url:"https://link.amazon/B0a0yYdKf"},
+  {n:"002", name:"Fridge Storage Boxes", url:"https://link.amazon/B0hnixBiL"},
+];
+const grid = document.getElementById('grid'), q = document.getElementById('q'), empty = document.getElementById('empty');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+grid.innerHTML = PRODUCTS.map(p => `
+  <a class="card" id="p${p.n}" href="${p.url}" target="_blank" rel="nofollow sponsored noopener" data-k="${p.n} ${+p.n} ${esc(p.name.toLowerCase())}">
+    <div class="thumb"><img src="img/${p.n}.jpg" alt="${esc(p.name)}" loading="lazy"><span class="pill">#${p.n}</span></div>
+    <div class="name">${esc(p.name)}</div>
+    <div class="buy">Buy on Amazon</div>
+  </a>`).join('');
+const cards = [...grid.children];
+function filter(){
+  const v = q.value.trim().toLowerCase().replace(/^#/, '');
+  let shown = 0;
+  cards.forEach(c => {
+    const k = c.dataset.k, num = k.split(' ');
+    const ok = !v || (/^\d+$/.test(v) ? (num[0] === v.padStart(3,'0') || num[1] === String(+v)) : k.includes(v));
+    c.style.display = ok ? '' : 'none'; if (ok) shown++;
+  });
+  empty.style.display = shown ? 'none' : 'block';
+}
+q.addEventListener('input', filter);
+// Deep link: page#21 or page#021 jumps to that product
+const h = location.hash.replace('#','');
+if (/^\d+$/.test(h)) { const el = document.getElementById('p' + h.padStart(3,'0')); if (el) { el.classList.add('hit'); setTimeout(() => el.scrollIntoView({block:'center'}), 50); } }
+</script>
+</body>
+</html>
